@@ -31,9 +31,9 @@ internal fun visibleSettingsCategories(
     isWatchPartyAvailable: Boolean = false
 ): List<SettingsCategory> = SettingsCategory.entries.filter { category ->
     when (category) {
-        // WATCHFIRST: the member's access replaces the Nuvio account, addons come from the plan, and
-        // integrations, tracking and Watch Party are hidden, as on the PC and phone apps.
-        SettingsCategory.ACCOUNT,
+        // WATCHFIRST: "Conta" shows the member's access in place of the Nuvio account, addons come from the plan,
+        // and integrations, tracking and Watch Party are hidden, as on the PC and phone apps.
+        SettingsCategory.ACCOUNT -> true
         SettingsCategory.WATCH_PARTY,
         SettingsCategory.CONTENT_DISCOVERY,
         SettingsCategory.INTEGRATION,

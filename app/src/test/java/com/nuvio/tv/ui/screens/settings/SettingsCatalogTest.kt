@@ -17,6 +17,7 @@ class SettingsCatalogTest {
 
         assertEquals(
             listOf(
+                SettingsCategory.ACCOUNT,
                 SettingsCategory.PROFILES,
                 SettingsCategory.APPEARANCE,
                 SettingsCategory.LAYOUT,
@@ -30,16 +31,15 @@ class SettingsCatalogTest {
     }
 
     @Test
-    fun `secondary profile does not see account or profiles`() {
+    fun `secondary profile sees the access but not the profiles`() {
         val categories = visibleSettingsCategories(
             isPrimaryProfile = false,
             isEssentialMode = false,
             isDebugBuild = false
         )
 
-        assertFalse(SettingsCategory.ACCOUNT in categories)
         assertFalse(SettingsCategory.PROFILES in categories)
-        assertEquals(SettingsCategory.APPEARANCE, categories.first())
+        assertEquals(SettingsCategory.ACCOUNT, categories.first())
     }
 
     @Test
@@ -106,15 +106,15 @@ class SettingsCatalogTest {
     }
 
     @Test
-    fun `watchfirst hides the nuvio account, addons, integrations, tracking and watch party`() {
+    fun `watchfirst always shows the access and hides addons, integrations, tracking and watch party`() {
         val hidden = setOf(
-            SettingsCategory.ACCOUNT,
             SettingsCategory.WATCH_PARTY,
             SettingsCategory.CONTENT_DISCOVERY,
             SettingsCategory.INTEGRATION,
             SettingsCategory.TRACKING,
         )
         allCombinations().forEach { categories ->
+            assertTrue(SettingsCategory.ACCOUNT in categories)
             assertTrue(categories.none { it in hidden })
         }
     }
