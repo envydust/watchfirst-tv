@@ -965,7 +965,6 @@ private fun SettingsDetailPane(
             }
         )
         SettingsCategory.ACCOUNT -> AccountSettingsInline(
-            onNavigateToAuthQrSignIn = onNavigateToAuthQrSignIn,
             initialFocusRequester = if (allowDetailAutofocus) {
                 contentFocusRequesters[SettingsCategory.ACCOUNT]
             } else {
@@ -1024,11 +1023,11 @@ private fun EssentialAdvancedSettingsContent(
 
 @Composable
 private fun AccountSettingsInline(
-    onNavigateToAuthQrSignIn: () -> Unit,
     initialFocusRequester: FocusRequester?
 ) {
-    val accountViewModel: com.nuvio.tv.ui.screens.account.AccountViewModel = hiltViewModel()
-    val accountUiState by accountViewModel.uiState.collectAsStateWithLifecycle()
+    // WATCHFIRST: the member's access takes the place of the upstream sync account, which this build does not have.
+    val watchfirst = hiltViewModel<com.nuvio.tv.ui.screens.watchfirst.WatchfirstAccountViewModel>().access
+    val watchfirstState by watchfirst.state.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -1036,17 +1035,18 @@ private fun AccountSettingsInline(
     ) {
         SettingsDetailHeader(
             title = stringResource(R.string.settings_account),
-            subtitle = stringResource(R.string.settings_account_section_subtitle)
+            subtitle = "Plano, data de fim e aparelhos."
         )
         SettingsGroupCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
         ) {
-            com.nuvio.tv.ui.screens.account.AccountSettingsContent(
-                uiState = accountUiState,
-                viewModel = accountViewModel,
-                onNavigateToAuthQrSignIn = onNavigateToAuthQrSignIn,
+            com.nuvio.tv.ui.screens.watchfirst.WatchfirstAccountContent(
+                plan = watchfirstState.plan,
+                access = watchfirstState.access,
+                onRenew = watchfirst::renew,
+                onSignOut = watchfirst::leave,
                 initialFocusRequester = initialFocusRequester
             )
         }

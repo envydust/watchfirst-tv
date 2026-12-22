@@ -406,13 +406,12 @@ open class MainActivity : ComponentActivity() {
         // WATCHFIRST: re-read the plan and addons when the app opens, then every 3 hours while it is on screen.
         // Leaving and coming back within those 3 hours does not add a check.
         lifecycleScope.launch {
-            val planCheckIntervalMs = 3 * 60 * 60 * 1000L
             var lastPlanCheck: Long? = null
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
                 while (true) {
+                    // Sooner only when the access ends before that: it stops at the minute it ends.
                     val last = lastPlanCheck
-                    val wait = if (last == null) 0L else last + planCheckIntervalMs - android.os.SystemClock.elapsedRealtime()
-                    if (wait > 0) delay(wait)
+                    if (last != null) delay(watchfirstAccess.nextCheckMs(android.os.SystemClock.elapsedRealtime() - last))
                     watchfirstAccess.refreshNow()
                     lastPlanCheck = android.os.SystemClock.elapsedRealtime()
                 }
@@ -772,7 +771,7 @@ open class MainActivity : ComponentActivity() {
                         startupDestination = StartupDestination.Setup
                         com.nuvio.tv.ui.screens.watchfirst.WatchfirstAccessScreen(
                             access = watchfirstAccess,
-                            notice = watchfirstState.notice,
+                            state = watchfirstState,
                             onConnected = {
                                 lifecycleScope.launch {
                                     appOnboardingDataStore.setHasSeenAuthQrOnFirstLaunch(true)
@@ -1252,6 +1251,17 @@ open class MainActivity : ComponentActivity() {
                                     !isTrailerPlaying,
                                 onShown = { trailerPlayerPool.stop() }
                             )
+
+                            // WATCHFIRST: 7, 2 and 1 day before the end, on the main screens only.
+                            watchfirstState.access?.takeIf {
+                                watchfirstState.reminder != null && currentRoute in rootRoutes && autoNextOverlay == null
+                            }?.let { ending ->
+                                com.nuvio.tv.ui.screens.watchfirst.WatchfirstReminderDialog(
+                                    access = ending,
+                                    onRenew = watchfirstAccess::renew,
+                                    onClose = watchfirstAccess::closeReminder,
+                                )
+                            }
                         }
                     }
                 } 
