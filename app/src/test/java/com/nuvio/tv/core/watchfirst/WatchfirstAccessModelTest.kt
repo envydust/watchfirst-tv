@@ -1,8 +1,8 @@
 package com.nuvio.tv.core.watchfirst
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import org.junit.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 
