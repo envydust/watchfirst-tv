@@ -1,6 +1,8 @@
 package com.nuvio.tv.ui.screens.settings
 
 import com.nuvio.tv.MainDispatcherRule
+import com.nuvio.tv.core.watchfirst.WatchfirstAccess
+import com.nuvio.tv.core.watchfirst.WatchfirstAccessState
 import com.nuvio.tv.data.local.ThemeDataStore
 import com.nuvio.tv.data.repository.MemberAccessRepository
 import com.nuvio.tv.domain.model.AppFont
@@ -35,6 +37,7 @@ class ThemeSettingsViewModelTest {
     private val solid = CustomThemeColors.solid(0x445566)
     private val selection = MutableStateFlow(ThemeSelection(AppTheme.CUSTOM, gradient))
     private val access = MutableStateFlow(MemberAccess.None)
+    private val plan = MutableStateFlow(WatchfirstAccessState(granted = true, plan = "max"))
     private val store = mockk<ThemeDataStore> {
         every { themeSelection } returns selection
         every { selectedFont } returns flowOf(AppFont.INTER)
@@ -131,9 +134,30 @@ class ThemeSettingsViewModelTest {
         assertEquals(solid, viewModel.uiState.value.customThemeColors)
     }
 
+    @Test
+    fun basicoKeepsPadraoAndCannotSaveTheMaxThemes() = runTest {
+        plan.value = WatchfirstAccessState(granted = true, plan = "basic")
+        selection.value = ThemeSelection(AppTheme.NEON, solid)
+        val viewModel = createViewModel()
+        runCurrent()
+
+        assertFalse(viewModel.uiState.value.max)
+        assertEquals(AppTheme.WHITE, viewModel.uiState.value.selectedTheme)
+        viewModel.onEvent(ThemeSettingsEvent.SelectTheme(AppTheme.CINEMA))
+        runCurrent()
+        coVerify(exactly = 0) { store.setTheme(any()) }
+
+        // Moving up to MAX brings the saved theme back at once.
+        plan.value = WatchfirstAccessState(granted = true, plan = "max")
+        runCurrent()
+        assertTrue(viewModel.uiState.value.max)
+        assertEquals(AppTheme.NEON, viewModel.uiState.value.selectedTheme)
+    }
+
     private fun createViewModel(): ThemeSettingsViewModel {
         val members = mockk<MemberAccessRepository> { every { access } returns this@ThemeSettingsViewModelTest.access }
         val icons = mockk<AppIconManager> { every { state } returns MutableStateFlow(AppIconSettingsState()) }
-        return ThemeSettingsViewModel(store, members, icons)
+        val watchfirst = mockk<WatchfirstAccess> { every { state } returns plan }
+        return ThemeSettingsViewModel(store, members, icons, watchfirst)
     }
 }

@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.navigation
 
+import com.nuvio.tv.ui.theme.watchfirst.wfScreenBackground
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -133,7 +134,7 @@ internal fun DetailChildHost(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(NuvioTheme.colors.Background)
+                    .wfScreenBackground()
             )
         }
         CompositionLocalProvider(LocalDetailChildOverlayVisible provides false) {
@@ -158,7 +159,7 @@ internal fun DetailChildHost(
                         }
                     )
                 ) {
-                    Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+                    Box(modifier = Modifier.fillMaxSize().wfScreenBackground()) {
                         CastDetailScreen(
                             onBackPress = { childNav.popBackStack() },
                             onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -179,7 +180,7 @@ internal fun DetailChildHost(
                         }
                     )
                 ) {
-                    Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+                    Box(modifier = Modifier.fillMaxSize().wfScreenBackground()) {
                         TmdbEntityBrowseScreen(
                             onBackPress = { childNav.popBackStack() },
                             onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -231,7 +232,7 @@ internal fun DetailChildHost(
                     )
                 ) { nestedEntry ->
                     val nestedArgs = nestedEntry.arguments
-                    Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+                    Box(modifier = Modifier.fillMaxSize().wfScreenBackground()) {
                     MetaDetailsScreen(
                         viewModel = hiltViewModel(nestedEntry),
                         heroBackdropUrl = nestedArgs?.getString("heroBackdropUrl")?.takeIf { it.isNotBlank() },

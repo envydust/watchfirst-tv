@@ -6,6 +6,7 @@
 
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.theme.watchfirst.WfSectionMark
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.util.contentTextDirection
 
@@ -134,15 +135,18 @@ fun CollectionRowSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = collection.title,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    textDirection = collection.title.contentTextDirection()
-                ),
-                color = NuvioTheme.colors.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WfSectionMark(height = 22.dp)
+                Text(
+                    text = collection.title,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        textDirection = collection.title.contentTextDirection()
+                    ),
+                    color = NuvioTheme.colors.TextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
 
         val density = LocalDensity.current

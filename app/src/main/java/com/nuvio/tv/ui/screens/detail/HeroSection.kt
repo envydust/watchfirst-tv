@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.screens.detail
 
+import com.nuvio.tv.ui.theme.watchfirst.wfPrimaryFill
+import com.nuvio.tv.ui.theme.watchfirst.wfLook
+import com.nuvio.tv.ui.theme.watchfirst.WfSlantShape
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import android.view.KeyEvent as AndroidKeyEvent
@@ -455,31 +458,36 @@ internal fun PlayButton(
                 }
             ),
         colors = ButtonDefaults.colors(
-            containerColor = androidx.compose.ui.graphics.Color.White,
-            focusedContainerColor = androidx.compose.ui.graphics.Color.White,
-            contentColor = androidx.compose.ui.graphics.Color.Black,
-            focusedContentColor = androidx.compose.ui.graphics.Color.Black
+            containerColor = Color.Transparent,
+            focusedContainerColor = Color.Transparent,
+            contentColor = NuvioTheme.wfLook.onButton,
+            focusedContentColor = NuvioTheme.wfLook.onButton
         ),
-        shape = ButtonDefaults.shape(
-            shape = RoundedCornerShape(NuvioTheme.spacing.xxl)
-        ),
+        shape = ButtonDefaults.shape(shape = SlantedAction),
         border = ButtonDefaults.border(
+            disabledBorder = Border(
+                border = androidx.compose.foundation.BorderStroke(1.dp, NuvioTheme.colors.TextPrimary.copy(alpha = 0.3f)),
+                shape = SlantedAction
+            ),
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(NuvioTheme.spacing.xxl)
+                shape = SlantedAction
             )
         ),
-        contentPadding = PaddingValues(horizontal = NuvioTheme.spacing.xl, vertical = 14.dp)
+        contentPadding = PaddingValues(0.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
-            modifier = Modifier.animateContentSize(
-                animationSpec = tween(
-                    durationMillis = NuvioMotion.tokens.durations.fast,
-                    easing = NuvioMotion.tokens.easings.standard
+            modifier = Modifier
+                .wfPrimaryFill(enabled, SlantedAction)
+                .padding(horizontal = 28.dp, vertical = 14.dp)
+                .animateContentSize(
+                    animationSpec = tween(
+                        durationMillis = NuvioMotion.tokens.durations.fast,
+                        easing = NuvioMotion.tokens.easings.standard
+                    )
                 )
-            )
         ) {
             Icon(
                 painter = playPainter,
@@ -499,6 +507,8 @@ internal fun PlayButton(
         }
     }
 }
+
+private val SlantedAction = WfSlantShape(13.dp)
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -527,11 +537,11 @@ private fun ActionIconButtonPainter(
         border = IconButtonDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = CircleShape
+                shape = SlantedAction
             )
         ),
         shape = IconButtonDefaults.shape(
-            shape = CircleShape
+            shape = SlantedAction
         )
     ) {
         Icon(
@@ -626,11 +636,11 @@ private fun ActionIconButton(
         border = IconButtonDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = CircleShape
+                shape = SlantedAction
             )
         ),
         shape = IconButtonDefaults.shape(
-            shape = CircleShape
+            shape = SlantedAction
         )
     ) {
         when {

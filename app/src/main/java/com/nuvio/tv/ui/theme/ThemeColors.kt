@@ -23,7 +23,13 @@ data class ThemeColorPalette(
     val field: Color = NuvioPrimitives.neutral850,
     val menu: Color = NuvioPrimitives.neutral875,
     val modal: Color = NuvioPrimitives.neutral900,
-    val playerOverlay: Color = Color(0xCC000000)
+    val playerOverlay: Color = Color(0xCC000000),
+    /** Dark text over light surfaces (Frutiger Aero). */
+    val light: Boolean = false,
+    val textPrimary: Color = NuvioPrimitives.white,
+    val textSecondary: Color = NuvioPrimitives.neutral400,
+    val textMuted: Color = NuvioPrimitives.neutral600,
+    val borderDefault: Color = NuvioPrimitives.neutral750
 )
 
 object ThemeColors {
@@ -101,6 +107,114 @@ object ThemeColors {
         modal = Color(0xFF111820)
     )
 
+    val Neon = ThemeColorPalette(
+        secondary = Color(0xFFFF6FDB),
+        secondaryVariant = Color(0xFF29E0FF),
+        accentGradient = listOf(Color(0xFFFF4FCE), Color(0xFF29E0FF)),
+        onSecondary = Color(0xFF21021C),
+        onSecondaryVariant = Color(0xFF04202A),
+        focusRing = Color(0xFF29E0FF),
+        focusBackground = Color(0xFF33155F),
+        background = Color(0xFF0B0620),
+        backgroundElevated = Color(0xFF150A31),
+        backgroundCard = Color(0xFF1D0F42),
+        textSecondary = Color(0xFFC9BFE8),
+        textMuted = Color(0xFFA79BCB),
+        borderDefault = Color(0xFF3A2770),
+        surface = Color(0xFF150A31),
+        surfaceVariant = Color(0xFF1D0F42),
+        panel = Color(0xFF150A31),
+        field = Color(0xFF1D0F42),
+        menu = Color(0xFF150A31),
+        modal = Color(0xFF150A31),
+    )
+
+    val Cinema = ThemeColorPalette(
+        secondary = Color(0xFFF3CF7E),
+        secondaryVariant = Color(0xFFC68F33),
+        accentGradient = listOf(Color(0xFFFFE9B0), Color(0xFFC68F33)),
+        onSecondary = Color(0xFF2A1402),
+        onSecondaryVariant = Color(0xFF2A1402),
+        focusRing = Color(0xFFFFE19A),
+        focusBackground = Color(0xFF47141B),
+        background = Color(0xFF120306),
+        backgroundElevated = Color(0xFF1F060B),
+        backgroundCard = Color(0xFF2A070D),
+        textSecondary = Color(0xFFDCC4B4),
+        textMuted = Color(0xFFB59A8B),
+        borderDefault = Color(0xFF57262A),
+        surface = Color(0xFF1F060B),
+        surfaceVariant = Color(0xFF2A070D),
+        panel = Color(0xFF1F060B),
+        field = Color(0xFF2A070D),
+        menu = Color(0xFF1F060B),
+        modal = Color(0xFF1F060B),
+    )
+
+    val PretoPuro = ThemeColorPalette(
+        secondary = Color(0xFF39FF14),
+        secondaryVariant = Color(0xFF20C987),
+        accentGradient = listOf(Color(0xFF39FF14), Color(0xFF20C987)),
+        onSecondary = Color(0xFF071108),
+        onSecondaryVariant = Color(0xFF071108),
+        focusRing = Color.White,
+        focusBackground = Color(0xFF1C1C1C),
+        background = Color.Black,
+        backgroundElevated = Color(0xFF0A0A0A),
+        backgroundCard = Color(0xFF0C0C0C),
+        borderDefault = Color(0xFF2A2A2A),
+        surface = Color(0xFF0A0A0A),
+        surfaceVariant = Color(0xFF0C0C0C),
+        panel = Color(0xFF0A0A0A),
+        field = Color(0xFF0C0C0C),
+        menu = Color(0xFF0A0A0A),
+        modal = Color(0xFF0A0A0A),
+    )
+
+    val VerdeOuro = ThemeColorPalette(
+        secondary = Color(0xFF3DDC84),
+        secondaryVariant = Color(0xFFE6BF68),
+        accentGradient = listOf(Color(0xFF3DDC84), Color(0xFFE6BF68)),
+        onSecondary = Color(0xFF04130A),
+        onSecondaryVariant = Color(0xFF1C1302),
+        focusRing = Color(0xFFF1D083),
+        focusBackground = Color(0xFF123A25),
+        background = Color(0xFF030806),
+        backgroundElevated = Color(0xFF05110B),
+        backgroundCard = Color(0xFF07180F),
+        textSecondary = Color(0xFFC3D2C4),
+        textMuted = Color(0xFF94A897),
+        borderDefault = Color(0xFF2C4A33),
+        surface = Color(0xFF05110B),
+        surfaceVariant = Color(0xFF07180F),
+        panel = Color(0xFF05110B),
+        field = Color(0xFF07180F),
+        menu = Color(0xFF05110B),
+        modal = Color(0xFF05110B),
+    )
+
+    val FrutigerAero = ThemeColorPalette(
+        secondary = Color(0xFF0A5F9E),
+        secondaryVariant = Color(0xFF2F7D12),
+        accentGradient = listOf(Color(0xFF1596E8), Color(0xFF54C11F)),
+        focusRing = Color(0xFF0A7FD0),
+        focusBackground = Color(0xFFC4E6F9),
+        background = Color(0xFF8FD3F7),
+        backgroundElevated = Color(0xFFE9F6FE),
+        backgroundCard = Color(0xFFF4FBFF),
+        light = true,
+        textPrimary = Color(0xFF06304D),
+        textSecondary = Color(0xFF1B4C69),
+        textMuted = Color(0xFF214F6A),
+        borderDefault = Color(0xFFA9D3EA),
+        surface = Color(0xFFE9F6FE),
+        surfaceVariant = Color(0xFFF4FBFF),
+        panel = Color(0xFFE9F6FE),
+        field = Color(0xFFF4FBFF),
+        menu = Color(0xFFE9F6FE),
+        modal = Color(0xFFE9F6FE),
+    )
+
     fun getColorPalette(
         theme: AppTheme,
         customColors: CustomThemeColors = CustomThemeColors.Default
@@ -119,6 +233,11 @@ object ThemeColors {
             AppTheme.AMBER -> Amber
             AppTheme.ROSE -> Rose
             AppTheme.WHITE -> White
+            AppTheme.NEON -> Neon
+            AppTheme.CINEMA -> Cinema
+            AppTheme.PRETO_PURO -> PretoPuro
+            AppTheme.VERDE_OURO -> VerdeOuro
+            AppTheme.FRUTIGER_AERO -> FrutigerAero
         }
     }
 }

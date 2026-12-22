@@ -8,35 +8,34 @@ private val supporterThemes = linkedMapOf(
     AppTheme.GRAPHITE to CosmeticEntitlement.GRAPHITE_THEME
 )
 
-private val standardThemes = listOf(AppTheme.WHITE) + AppTheme.entries.filterNot {
-    it == AppTheme.WHITE || it == AppTheme.CUSTOM || it in supporterThemes
+/** Complete themes: scene, cards, buttons and light. Part of the MAX plan. */
+val watchfirstThemes = listOf(
+    AppTheme.NEON,
+    AppTheme.CINEMA,
+    AppTheme.PRETO_PURO,
+    AppTheme.VERDE_OURO,
+    AppTheme.FRUTIGER_AERO
+)
+
+private val buttonColors = AppTheme.entries.filterNot {
+    it == AppTheme.WHITE || it == AppTheme.CUSTOM || it in supporterThemes || it in watchfirstThemes
 }
 
-fun availableAppThemes(entitlements: CosmeticEntitlements): List<AppTheme> {
+/** Only the MAX plan ([max]) leaves the WATCHFIRST theme. */
+fun availableAppThemes(entitlements: CosmeticEntitlements, max: Boolean): List<AppTheme> {
+    if (!max) return listOf(AppTheme.WHITE)
     val unlockedSupporterThemes = supporterThemes
         .filterValues(entitlements::includes)
         .keys
         .toList()
-    return unlockedSupporterThemes + AppTheme.CUSTOM + standardThemes
+    return listOf(AppTheme.WHITE) + watchfirstThemes + unlockedSupporterThemes + AppTheme.CUSTOM + buttonColors
 }
 
 fun resolveAppTheme(
     selectedTheme: AppTheme?,
-    entitlements: CosmeticEntitlements
-): AppTheme {
-    if (selectedTheme == null) {
-        return supporterThemes
-            .filterValues(entitlements::includes)
-            .keys
-            .firstOrNull()
-            ?: AppTheme.WHITE
-    }
-    return if (selectedTheme in availableAppThemes(entitlements)) {
-        selectedTheme
-    } else {
-        AppTheme.WHITE
-    }
-}
+    entitlements: CosmeticEntitlements,
+    max: Boolean
+): AppTheme = selectedTheme?.takeIf { it in availableAppThemes(entitlements, max) } ?: AppTheme.WHITE
 
 fun resolveCustomThemeColors(colors: CustomThemeColors, memberTier: MemberTier?): CustomThemeColors =
     if (memberTier == null) CustomThemeColors.solid(colors.second) else colors

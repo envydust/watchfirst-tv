@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.cast
 
+import com.nuvio.tv.ui.theme.watchfirst.wfScreenBackground
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.activity.compose.BackHandler
@@ -124,7 +125,7 @@ fun CastDetailScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
     ) {
         Crossfade(
             targetState = uiState,
@@ -790,7 +791,7 @@ private fun CastDetailError(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(NuvioTheme.colors.Background),
+            .wfScreenBackground(),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

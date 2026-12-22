@@ -1,5 +1,9 @@
 package com.nuvio.tv.ui.screens.home
 
+import androidx.compose.ui.unit.sp
+import com.nuvio.tv.ui.theme.watchfirst.wfGlassWhenLight
+import com.nuvio.tv.ui.theme.watchfirst.WfRollTitle
+import com.nuvio.tv.ui.theme.watchfirst.WfSlantedFrame
 import com.nuvio.tv.ui.theme.NuvioMotion
 
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -84,6 +88,26 @@ internal fun ModernHeroScene(
     onTrailerEnded: () -> Unit,
     onFirstFrameRendered: () -> Unit
 ) {
+    if (!isFullScreen()) {
+        WfSlantedFrame(modifier) {
+            ModernHeroMediaLayer(
+                heroBackdrop = { state().heroBackdrop },
+                enrichmentActive = { state().enrichmentActive },
+                shouldPlayHeroTrailer = { state().shouldPlayTrailer },
+                heroTrailerFirstFrameRendered = { state().trailerFirstFrameRendered },
+                heroTrailerUrl = { state().trailerUrl },
+                heroTrailerAudioUrl = { state().trailerAudioUrl },
+                heroTrailerPlaybackKey = { state().trailerPlaybackKey },
+                muted = { state().trailerMuted },
+                onTrailerEnded = onTrailerEnded,
+                onFirstFrameRendered = onFirstFrameRendered,
+                modifier = Modifier.fillMaxSize(),
+                requestWidthPx = requestWidthPx,
+                requestHeightPx = requestHeightPx
+            )
+        }
+        return
+    }
     ModernHeroMediaLayer(
         heroBackdrop = { state().heroBackdrop },
         enrichmentActive = { state().enrichmentActive },
@@ -370,21 +394,8 @@ private fun HeroTitleContent(
     val imdbMetaSpacing = NuvioTheme.spacing.xs * metaScale
     val context = LocalContext.current
     val density = LocalDensity.current
-    val headlineLarge = MaterialTheme.typography.headlineLarge
     val labelMedium = MaterialTheme.typography.labelMedium
     val bodyMedium = MaterialTheme.typography.bodyMedium
-    val logoMaxWidthPx = remember(density) { with(density) { 220.dp.roundToPx() } }
-    val logoHeightPx = remember(density) { with(density) { 100.dp.roundToPx() } }
-
-    val logoModel = remember(context, preview.logo, logoMaxWidthPx, logoHeightPx) {
-        preview.logo?.let {
-            ImageRequest.Builder(context)
-                .data(it)
-                .crossfade(true)
-                .size(width = logoMaxWidthPx, height = logoHeightPx)
-                .build()
-        }
-    }
     // Same idea as in HeroTitleBlock: only a flip of the result should recompose this content.
     val latestTrailerPlaying = rememberUpdatedState(trailerPlaying)
     val trailerPlayingValue by remember { derivedStateOf { latestTrailerPlaying.value() } }
@@ -393,12 +404,6 @@ private fun HeroTitleContent(
         animationSpec = tween(durationMillis = 480),
         label = "heroMetaFade"
     )
-    val scaledTitleStyle = remember(headlineLarge, titleScale) {
-        headlineLarge.copy(
-            fontSize = headlineLarge.fontSize * titleScale,
-            lineHeight = headlineLarge.lineHeight * titleScale
-        )
-    }
     val scaledDescriptionStyle = remember(bodyMedium, descriptionScale) {
         bodyMedium.copy(
             fontSize = bodyMedium.fontSize * descriptionScale,
@@ -407,30 +412,16 @@ private fun HeroTitleContent(
     }
 
     Column(
-        modifier = if (highlighterEnabled) Modifier.recompositionHighlighter() else Modifier,
+        modifier = (if (highlighterEnabled) Modifier.recompositionHighlighter() else Modifier).wfGlassWhenLight(),
         verticalArrangement = Arrangement.spacedBy(titleSpacing)
     ) {
-        var logoLoadFailed by remember(preview.logo) { mutableStateOf(false) }
-        val showLogo = !preview.logo.isNullOrBlank() && !logoLoadFailed
-        if (showLogo) {
-            AsyncImage(
-                model = logoModel,
-                contentDescription = preview.title,
-                onError = { logoLoadFailed = true },
-                modifier = Modifier
-                    .height(100.dp)
-                    .widthIn(min = 100.dp, max = 220.dp)
-                    .fillMaxWidth(),
-                contentScale = ContentScale.Fit,
-                alignment = Alignment.CenterStart
-            )
-        } else if (preview.title.isNotBlank()) {
-            Text(
+        if (preview.title.isNotBlank()) {
+            WfRollTitle(
                 text = preview.title,
-                style = scaledTitleStyle,
+                direction = 1,
+                fontSize = if (preview.title.length > 13) 33.sp else 48.sp,
                 color = NuvioTheme.colors.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                centered = false
             )
         }
 
@@ -503,7 +494,8 @@ private fun HeroTitleContent(
             val hasLeadingMeta = leadingMetaText.isNotBlank()
 
             val runtimeText = preview.runtimeText
-            val yearText = preview.yearText
+            // A full date leaves no room for the genre beside the slanted picture.
+            val yearText = preview.yearText?.let { text -> if (text.length > 10) FourDigits.find(text)?.value ?: text else text }
             val hasTrailingMeta = !runtimeText.isNullOrBlank() ||
                 !yearText.isNullOrBlank() ||
                 reserveImdbInPrimaryWithHighlight
@@ -789,3 +781,5 @@ private fun HeroMetaDivider(
             .background(NuvioTheme.colors.TextTertiary.copy(alpha = 0.78f))
     )
 }
+
+private val FourDigits = Regex("\\d{4}")

@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.theme
 
+import com.nuvio.tv.ui.theme.watchfirst.wfLook
+import com.nuvio.tv.ui.theme.watchfirst.LocalWfLook
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -65,6 +67,7 @@ fun NuvioTheme(
     val palette = androidx.compose.runtime.remember(appTheme, customThemeColors) {
         ThemeColors.getColorPalette(appTheme, customThemeColors)
     }
+    val look = androidx.compose.runtime.remember(appTheme, palette) { wfLook(appTheme, palette) }
     val focusRingStyle = createFocusRingStyle(palette)
     val colorScheme = NuvioColorScheme(
         palette = palette,
@@ -104,6 +107,7 @@ fun NuvioTheme(
         LocalNuvioTextStyles provides textStyles,
         LocalAppTheme provides appTheme,
         LocalThemePalette provides palette,
+        LocalWfLook provides look,
         LocalSettingsUiStyle provides settingsUiStyle,
         LocalNuvioFocusRingStyle provides focusRingStyle
     ) {

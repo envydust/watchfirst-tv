@@ -2,6 +2,11 @@
 
 package com.nuvio.tv.ui.screens.watchfirst
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.BorderStroke
+import androidx.tv.material3.Border
+import com.nuvio.tv.ui.theme.watchfirst.wfPrimaryFill
+import com.nuvio.tv.ui.theme.watchfirst.WfSlantShape
 import android.graphics.Bitmap
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -78,15 +83,16 @@ import com.nuvio.tv.core.watchfirst.WatchfirstGate
 import com.nuvio.tv.core.watchfirst.WatchfirstRequest
 import com.nuvio.tv.ui.screens.account.InputField
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.watchfirst.wfLook
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal val WatchfirstErrorText = Color(0xFFFF9AA9)
-internal val WatchfirstAmber = Color(0xFFFFC857)
-internal val WatchfirstAmberText = Color(0xFFFFDF9C)
+internal val WatchfirstErrorText: Color @Composable get() = if (NuvioTheme.wfLook.light) Color(0xFFA3172B) else Color(0xFFFF9AA9)
+internal val WatchfirstAmber: Color @Composable get() = if (NuvioTheme.wfLook.light) Color(0xFF8A5200) else Color(0xFFFFC857)
+internal val WatchfirstAmberText: Color @Composable get() = if (NuvioTheme.wfLook.light) Color(0xFF5E3A00) else Color(0xFFFFDF9C)
 
 /**
  * Everything a person without access sees on the TV: the form (typed with the remote, or filled in on the phone
@@ -448,6 +454,8 @@ private fun FieldLabel(text: String) {
     Spacer(Modifier.height(6.dp))
 }
 
+private val SlantedButton = WfSlantShape(12.dp)
+
 @Composable
 internal fun WatchfirstPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val colors = NuvioTheme.colors
@@ -456,13 +464,15 @@ internal fun WatchfirstPrimaryButton(text: String, modifier: Modifier = Modifier
         enabled = enabled,
         modifier = modifier.height(52.dp),
         colors = ButtonDefaults.colors(
-            containerColor = colors.Secondary,
-            contentColor = colors.OnSecondary,
-            focusedContainerColor = Color.White,
-            focusedContentColor = colors.OnSecondary,
+            containerColor = Color.Transparent,
+            contentColor = NuvioTheme.wfLook.onButton,
+            focusedContainerColor = Color.Transparent,
+            focusedContentColor = NuvioTheme.wfLook.onButton,
         ),
-        shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
-    ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp).fillMaxHeight().wrapContentHeight()) }
+        shape = ButtonDefaults.shape(SlantedButton),
+        border = ButtonDefaults.border(focusedBorder = Border(BorderStroke(3.dp, if (NuvioTheme.wfLook.light) colors.TextPrimary else Color.White), shape = SlantedButton)),
+        contentPadding = PaddingValues(0.dp),
+    ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.wfPrimaryFill(enabled, SlantedButton).padding(horizontal = 30.dp).fillMaxHeight().wrapContentHeight()) }
 }
 
 @Composable
@@ -478,6 +488,6 @@ internal fun WatchfirstQuietButton(text: String, modifier: Modifier = Modifier, 
             focusedContainerColor = Color.White,
             focusedContentColor = Color.Black,
         ),
-        shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
+        shape = ButtonDefaults.shape(SlantedButton),
     ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 8.dp).fillMaxHeight().wrapContentHeight()) }
 }

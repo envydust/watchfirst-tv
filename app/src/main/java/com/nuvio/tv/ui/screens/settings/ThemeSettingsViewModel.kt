@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.settings
 
+import kotlinx.coroutines.flow.map
+import com.nuvio.tv.core.watchfirst.WatchfirstAccess
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.data.local.ThemeDataStore
@@ -30,7 +32,8 @@ data class ThemeSettingsUiState(
     val selectedTheme: AppTheme = AppTheme.WHITE,
     val customThemeColors: CustomThemeColors = CustomThemeColors.solid(CustomThemeColors.Default.second),
     val customThemeGradientEnabled: Boolean = false,
-    val availableThemes: List<AppTheme> = availableAppThemes(CosmeticEntitlements.None),
+    val availableThemes: List<AppTheme> = availableAppThemes(CosmeticEntitlements.None, max = false),
+    val max: Boolean = false,
     val selectedFont: AppFont = AppFont.JETBRAINS_SANS,
     val availableFonts: List<AppFont> = AppFont.entries.toList(),
     val amoledMode: Boolean = false,
@@ -53,7 +56,8 @@ sealed class ThemeSettingsEvent {
 class ThemeSettingsViewModel @Inject constructor(
     private val themeDataStore: ThemeDataStore,
     private val memberAccessRepository: MemberAccessRepository,
-    private val appIconManager: AppIconManager
+    private val appIconManager: AppIconManager,
+    private val watchfirstAccess: WatchfirstAccess
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ThemeSettingsUiState())
@@ -72,27 +76,30 @@ class ThemeSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 themeDataStore.themeSelection,
-                memberAccessRepository.access
-            ) { selection, memberAccess ->
+                memberAccessRepository.access,
+                watchfirstAccess.state.map { it.plan == "max" }.distinctUntilChanged()
+            ) { selection, memberAccess, max ->
                 val entitlements = memberAccess.entitlements
-                Triple(
+                max to Triple(
                     selection.copy(
-                        theme = resolveAppTheme(selection.theme, entitlements),
+                        theme = resolveAppTheme(selection.theme, entitlements, max),
                         customColors = resolveCustomThemeColors(selection.customColors, memberAccess.tier)
                     ),
-                    availableAppThemes(entitlements),
+                    availableAppThemes(entitlements, max),
                     memberAccess.tier != null
                 )
             }
                 .distinctUntilChanged()
-                .collectLatest { (selection, availableThemes, gradientEnabled) ->
+                .collectLatest { (max, choice) ->
+                    val (selection, availableThemes, gradientEnabled) = choice
                     _uiState.update { state ->
                         state.copy(
                             themesLoaded = true,
                             selectedTheme = selection.theme ?: AppTheme.WHITE,
                             customThemeColors = selection.customColors,
                             customThemeGradientEnabled = gradientEnabled,
-                            availableThemes = availableThemes
+                            availableThemes = availableThemes,
+                            max = max
                         )
                     }
                 }
@@ -157,7 +164,7 @@ class ThemeSettingsViewModel @Inject constructor(
         if (currentTheme() == theme) return
         viewModelScope.launch {
             val access = memberAccessRepository.access.value
-            if (theme !in availableAppThemes(access.entitlements)) return@launch
+            if (theme !in availableAppThemes(access.entitlements, watchfirstAccess.state.value.plan == "max")) return@launch
             themeDataStore.setTheme(theme)
         }
     }

@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.theme.watchfirst.wfScreenBackground
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -349,7 +350,7 @@ private fun SupportersTabContent(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTheme.spacing.xl))
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
             .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(NuvioTheme.spacing.xl))
     ) {
         when {
@@ -420,7 +421,7 @@ private fun SponsorsTabContent(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTheme.spacing.xl))
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
             .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(NuvioTheme.spacing.xl))
     ) {
         when {
@@ -491,7 +492,7 @@ private fun ContributorsTabContent(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTheme.spacing.xl))
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
             .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(NuvioTheme.spacing.xl))
     ) {
         when {
@@ -859,7 +860,7 @@ private fun ContributorRoleBadge(role: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(NuvioTheme.radii.sm))
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
             .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, RoundedCornerShape(NuvioTheme.radii.sm))
             .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
         contentAlignment = Alignment.Center
@@ -883,7 +884,7 @@ private fun NameAvatar(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
             .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, CircleShape),
         contentAlignment = Alignment.Center
     ) {
@@ -913,7 +914,7 @@ private fun PersonAvatar(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
             .border(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border, CircleShape),
         contentAlignment = Alignment.Center
     ) {

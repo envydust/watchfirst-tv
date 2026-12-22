@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.navigation
 
+import com.nuvio.tv.ui.theme.watchfirst.WfDarkTheme
 import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.components.PlaybackAvailabilityProvider
 import com.nuvio.tv.ui.components.LocalPlaybackAvailability
@@ -575,7 +576,7 @@ private fun PlaybackNavHost(
             val startFromBeginning = streamArgs
                 ?.getString("startFromBeginning")
                 ?.toBooleanStrictOrNull() == true
-            StreamScreen(
+            WfDarkTheme { StreamScreen(
                 startFromBeginning = startFromBeginning,
                 restoreSourceSelection = restoreSourceSelection,
                 onSourceSelectionRestoreHandled = {
@@ -700,7 +701,7 @@ private fun PlaybackNavHost(
                         }
                     }
                 }
-            )
+            ) }
         }
 
         composable(
@@ -906,7 +907,7 @@ private fun PlaybackNavHost(
                 }
             }
 
-            PlayerScreen(
+            WfDarkTheme { PlayerScreen(
                 onBackPress = { currentVideoId, currentSeason, currentEpisode, autoPlayEnabled, playbackCompleted ->
                     val args = backStackEntry.arguments
                     val initialSeason = args?.getString("season")?.toIntOrNull()
@@ -1186,7 +1187,7 @@ private fun PlaybackNavHost(
                         }
                     }
                 }
-            )
+            ) }
         }
 
         composable(Screen.Search.route) { backStackEntry ->

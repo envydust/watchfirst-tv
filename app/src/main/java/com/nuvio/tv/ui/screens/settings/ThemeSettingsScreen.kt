@@ -2,6 +2,7 @@
 
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.domain.model.watchfirstThemes
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.app.Activity
@@ -164,14 +165,21 @@ fun ThemeSettingsContent(
         }
     }
 
+    val completeThemeFocusRequester = remember { FocusRequester() }
+    val buttonColors = remember(uiState.availableThemes) {
+        uiState.availableThemes - watchfirstThemes.toSet() - AppTheme.WHITE
+    }
     val themeScrollState = rememberScrollState()
     val themeRowState = rememberLazyListState()
     var initialTheme by remember { mutableStateOf<AppTheme?>(null) }
     LaunchedEffect(uiState.themesLoaded) {
         if (!uiState.themesLoaded || initialTheme != null) return@LaunchedEffect
         initialTheme = uiState.selectedTheme
-        val selectedIndex = uiState.availableThemes.indexOf(initialTheme)
-        if (selectedIndex < 0) return@LaunchedEffect
+        val selectedIndex = buttonColors.indexOf(initialTheme)
+        if (selectedIndex < 0) {
+            completeThemeFocusRequester.requestFocusAfterFrames()
+            return@LaunchedEffect
+        }
         themeRowState.scrollToItem(selectedIndex)
         initialFocusRequester?.requestFocusAfterFrames()
     }
@@ -187,7 +195,14 @@ fun ThemeSettingsContent(
                 subtitle = stringResource(R.string.appearance_subtitle)
             )
 
-            SettingsGroupCard(
+            WfThemePickerCard(
+                selected = uiState.selectedTheme,
+                max = uiState.max,
+                firstFocusRequester = completeThemeFocusRequester,
+                onSelect = { viewModel.onEvent(ThemeSettingsEvent.SelectTheme(it)) }
+            )
+
+            if (buttonColors.isNotEmpty()) SettingsGroupCard(
                 modifier = Modifier.fillMaxWidth(),
                 title = stringResource(R.string.appearance_color_theme),
                 subtitle = stringResource(R.string.appearance_color_theme_subtitle)
@@ -202,7 +217,7 @@ fun ThemeSettingsContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         itemsIndexed(
-                            items = uiState.availableThemes,
+                            items = buttonColors,
                             key = { _, theme -> theme.name }
                         ) { themeIndex, theme ->
                             ThemeSwatchChip(
@@ -605,5 +620,5 @@ private fun AppTheme.localizedName(): String = when (this) {
     AppTheme.EMERALD -> stringResource(R.string.theme_color_emerald)
     AppTheme.AMBER -> stringResource(R.string.theme_color_amber)
     AppTheme.ROSE -> stringResource(R.string.theme_color_rose)
-    AppTheme.WHITE -> stringResource(R.string.theme_color_white)
+    AppTheme.WHITE, AppTheme.NEON, AppTheme.CINEMA, AppTheme.PRETO_PURO, AppTheme.VERDE_OURO, AppTheme.FRUTIGER_AERO -> displayName
 }

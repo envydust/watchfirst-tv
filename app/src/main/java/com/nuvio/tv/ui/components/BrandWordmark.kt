@@ -1,5 +1,8 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.R
+import androidx.compose.ui.draw.alpha
+import com.nuvio.tv.ui.theme.watchfirst.WfWordmark
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,8 +19,13 @@ fun BrandWordmark(
     alpha: Float = 1f,
     drawableOverride: Int? = null
 ) {
+    val resource = drawableOverride ?: NuvioTheme.currentTheme.brandWordmarkResource
+    if (resource == R.drawable.app_logo_wordmark) {
+        WfWordmark(modifier.alpha(alpha), contentDescription)
+        return
+    }
     Image(
-        painter = painterResource(id = drawableOverride ?: NuvioTheme.currentTheme.brandWordmarkResource),
+        painter = painterResource(id = resource),
         contentDescription = contentDescription,
         modifier = modifier,
         contentScale = contentScale,

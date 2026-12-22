@@ -1,5 +1,8 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.theme.watchfirst.WfDarkTheme
+import com.nuvio.tv.ui.theme.watchfirst.WfOpening
+import com.nuvio.tv.ui.theme.watchfirst.wfScreenBackground
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Category
 import android.content.Context
@@ -218,6 +221,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -533,10 +537,11 @@ open class MainActivity : ComponentActivity() {
             ) {
                 val activeThemeFlow = combine(
                     themeDataStore.themeSelection,
-                    memberAccessRepository.access
-                ) { selection, memberAccess ->
+                    memberAccessRepository.access,
+                    watchfirstAccess.state.map { it.plan == "max" }.distinctUntilChanged()
+                ) { selection, memberAccess, max ->
                     selection.copy(
-                        theme = resolveAppTheme(selection.theme, memberAccess.entitlements),
+                        theme = resolveAppTheme(selection.theme, memberAccess.entitlements, max),
                         customColors = resolveCustomThemeColors(selection.customColors, memberAccess.tier)
                     ) to memberAccess
                 }
@@ -769,7 +774,7 @@ open class MainActivity : ComponentActivity() {
                     } else if (!watchfirstState.granted) {
                         // WATCHFIRST members-only entry replaces Nuvio's account QR onboarding.
                         startupDestination = StartupDestination.Setup
-                        com.nuvio.tv.ui.screens.watchfirst.WatchfirstAccessScreen(
+                        WfDarkTheme { com.nuvio.tv.ui.screens.watchfirst.WatchfirstAccessScreen(
                             access = watchfirstAccess,
                             state = watchfirstState,
                             onConnected = {
@@ -785,7 +790,7 @@ open class MainActivity : ComponentActivity() {
                                     }
                                 }
                             },
-                        )
+                        ) }
                     } else {
 
                     val shouldShowProfileSelection =
@@ -1299,14 +1304,12 @@ open class MainActivity : ComponentActivity() {
                     }
                     if (splashAlpha > 0f) {
                         com.nuvio.tv.ui.components.StartupSplashScreen(
-                            profileColorHex = splashBackground.profileColorHex,
                             profileBackgroundUrl = splashBackground.backgroundUrl,
                             backgroundCacheKey = splashBackground.backgroundCacheKey,
-                            skipGradient = splashBackground.skipGradient,
-                            brandWordmarkRes = splashBackground.brandWordmarkRes,
                             modifier = Modifier.graphicsLayer { alpha = splashAlpha }
                         )
                     }
+                    WfOpening(ready = !showSplash && startupDestination != StartupDestination.Loading)
                     }
                 }
                 }
@@ -1539,6 +1542,7 @@ private fun LegacySidebarScaffold(
     )
 
     ModalNavigationDrawer(
+        modifier = Modifier.wfScreenBackground(),
         drawerState = drawerState,
         drawerContent = { drawerValue ->
             if (showSidebar) {
@@ -1547,7 +1551,7 @@ private fun LegacySidebarScaffold(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(drawerWidth)
-                        .background(NuvioTheme.colors.Background)
+                        .background(if (drawerValue == DrawerValue.Open) NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.96f) else Color.Transparent)
                         .padding(NuvioTheme.spacing.card.outer)
                         .selectableGroup()
                         .onPreviewKeyEvent { keyEvent ->

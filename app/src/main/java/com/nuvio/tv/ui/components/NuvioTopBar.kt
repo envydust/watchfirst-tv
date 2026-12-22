@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.theme.watchfirst.wfScreenBackground
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.foundation.background
@@ -28,7 +29,7 @@ fun NuvioTopBar(
         modifier = modifier
             .fillMaxWidth()
             .height(80.dp)
-            .background(NuvioTheme.colors.Background)
+            .wfScreenBackground()
             .padding(horizontal = NuvioTheme.spacing.xxxl),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically

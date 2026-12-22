@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.components
 
+import com.nuvio.tv.ui.theme.watchfirst.wfScreenBackground
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import androidx.compose.animation.core.LinearEasing
@@ -115,7 +116,7 @@ fun MetaDetailsSkeleton(backdropAware: Boolean = false) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (backdropAware) Color.Transparent else NuvioTheme.colors.Background)
+            .then(if (backdropAware) Modifier else Modifier.wfScreenBackground())
     ) {
         if (backdropAware) {
             BackdropLoadingScrim()

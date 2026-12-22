@@ -118,7 +118,7 @@ class NuvioColorScheme(
     val Menu = if (pureBlackSurfaces) pureBlack else palette.menu
     val Modal = if (pureBlackSurfaces) pureBlack else palette.modal
     val PlayerOverlay = palette.playerOverlay
-    val Divider = NuvioPrimitives.neutral750
+    val Divider = palette.borderDefault
 
     val Primary = NuvioPrimitives.neutral500
     val PrimaryVariant = NuvioPrimitives.neutral650
@@ -128,15 +128,15 @@ class NuvioColorScheme(
     val OnSecondary = palette.onSecondary
     val OnSecondaryVariant = palette.onSecondaryVariant
 
-    val TextPrimary = NuvioPrimitives.white
-    val TextSecondary = NuvioPrimitives.neutral400
-    val TextTertiary = NuvioPrimitives.neutral600
-    val TextDisabled = NuvioPrimitives.neutral700
-    val TextInverse = NuvioPrimitives.neutral925
+    val TextPrimary = palette.textPrimary
+    val TextSecondary = palette.textSecondary
+    val TextTertiary = palette.textMuted
+    val TextDisabled = if (palette.light) palette.textMuted.copy(alpha = 0.7f) else NuvioPrimitives.neutral700
+    val TextInverse = if (palette.light) NuvioPrimitives.white else NuvioPrimitives.neutral925
 
     val FocusRing = palette.focusRing
     val FocusBackground = palette.focusBackground
-    val FocusContent = NuvioPrimitives.white
+    val FocusContent = palette.textPrimary
     val FocusScrim = NuvioPrimitives.black.copy(alpha = 0.32f)
 
     val Rating = NuvioPrimitives.rating
@@ -150,9 +150,9 @@ class NuvioColorScheme(
     val Torrent = NuvioPrimitives.torrent
     val Premium = NuvioPrimitives.premium
 
-    val Border = NuvioPrimitives.neutral750
+    val Border = palette.borderDefault
     val BorderFocused = FocusRing
-    val BorderMuted = NuvioPrimitives.neutral750.copy(alpha = 0.58f)
+    val BorderMuted = palette.borderDefault.copy(alpha = 0.58f)
 
     val Scrim = NuvioPrimitives.black.copy(alpha = 0.62f)
     val ImageScrim = NuvioPrimitives.black.copy(alpha = 0.58f)
@@ -211,9 +211,9 @@ class NuvioColorScheme(
         imageScrim = ImageScrim,
         posterFallback = PosterFallback,
         videoControlsScrim = VideoControlsScrim,
-        glassPanelTop = Color(0xD64A4F59),
-        glassPanelMiddle = Color(0xCC3F454F),
-        glassPanelBottom = Color(0xC640474F),
+        glassPanelTop = if (palette.light) Color(0xF2FFFFFF) else Color(0xD64A4F59),
+        glassPanelMiddle = if (palette.light) Color(0xECD9F1FF) else Color(0xCC3F454F),
+        glassPanelBottom = if (palette.light) Color(0xECE8F8FF) else Color(0xC640474F),
         glow = FocusRing.copy(alpha = 0.32f)
     )
 
@@ -283,16 +283,31 @@ object NuvioColors {
     val Primary = NuvioPrimitives.neutral500
     val PrimaryVariant = NuvioPrimitives.neutral650
     val OnPrimary = NuvioPrimitives.white
-    val TextPrimary = NuvioPrimitives.white
-    val TextSecondary = NuvioPrimitives.neutral400
-    val TextTertiary = NuvioPrimitives.neutral600
-    val TextDisabled = NuvioPrimitives.neutral700
+    val TextPrimary: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = NuvioTheme.colors.TextPrimary
+    val TextSecondary: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = NuvioTheme.colors.TextSecondary
+    val TextTertiary: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = NuvioTheme.colors.TextTertiary
+    val TextDisabled: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = NuvioTheme.colors.TextDisabled
     val Rating = NuvioPrimitives.rating
     val Error = NuvioPrimitives.error
     val Success = NuvioPrimitives.success
     val Warning = NuvioPrimitives.warning
     val Info = NuvioPrimitives.info
-    val Border = NuvioPrimitives.neutral750
+    val Border: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = NuvioTheme.colors.Border
 
     val Secondary: Color
         @Composable
