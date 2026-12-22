@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,6 +58,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -69,6 +71,8 @@ internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo
     val now = remember(access) { System.currentTimeMillis() }
     var leaving by remember { mutableStateOf(false) }
     var qr by remember { mutableStateOf(false) }
+    var closed by remember { mutableIntStateOf(0) }
+    val notify = remember { FocusRequester() }
     val focus = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
     val end = access?.expiresAt
     val canRenew = end != null && access.renewal == null
@@ -111,7 +115,7 @@ internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo
                 WatchfirstRenewal(access.renewal, { onRenew { qr = true } }, if (canRenew) focus else Modifier)
                 if (asked) {
                     Spacer(Modifier.height(10.dp))
-                    WatchfirstQuietButton("Avisar no WhatsApp", modifier = focus) { qr = true }
+                    WatchfirstQuietButton("Avisar no WhatsApp", modifier = focus.focusRequester(notify)) { qr = true }
                 }
             }
         }
@@ -126,7 +130,14 @@ internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo
         Spacer(Modifier.height(18.dp))
         WatchfirstQuietButton("Sair deste acesso", modifier = if (canRenew || asked) Modifier else focus) { leaving = true }
     }
-    if (qr && access != null) WatchfirstRenewalDialog(access, email) { qr = false }
+    if (qr && access != null) WatchfirstRenewalDialog(access, email) { qr = false; closed++ }
+    // The button that asked is gone by now: without this the focus would fall back to the menu.
+    LaunchedEffect(closed) {
+        if (closed > 0) {
+            delay(150) // the dialog window has to leave first
+            runCatching { notify.requestFocus() }
+        }
+    }
     if (leaving) {
         val stay = remember { FocusRequester() }
         NuvioDialog(onDismiss = { leaving = false }, title = "Sair deste acesso?", subtitle = "Para voltar a usar nesta TV, será preciso pedir acesso e esperar a aprovação.") {
