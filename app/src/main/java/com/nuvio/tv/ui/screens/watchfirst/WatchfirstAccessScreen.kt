@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -454,7 +455,7 @@ internal fun WatchfirstPrimaryButton(text: String, modifier: Modifier = Modifier
             focusedContentColor = colors.OnSecondary,
         ),
         shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
-    ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp).align(Alignment.CenterVertically)) }
+    ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp).fillMaxHeight().wrapContentHeight()) }
 }
 
 @Composable
@@ -471,5 +472,5 @@ internal fun WatchfirstQuietButton(text: String, modifier: Modifier = Modifier, 
             focusedContentColor = Color.Black,
         ),
         shape = ButtonDefaults.shape(RoundedCornerShape(12.dp)),
-    ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 8.dp).align(Alignment.CenterVertically)) }
+    ) { Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 8.dp).fillMaxHeight().wrapContentHeight()) }
 }
