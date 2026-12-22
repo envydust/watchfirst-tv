@@ -126,12 +126,8 @@ class PartyRepository @Inject constructor(
     fun nowMs(): Long = clock.nowMs()
 
     fun refreshAvailability() {
-        scope.launch {
-            if (!serverConfiguration.capabilities.watchParty) return@launch
-            val enabled = runRemote { api.enabled() } ?: return@launch
-            _available.value = enabled
-            if (!enabled) finish(PartyEvent.Ended)
-        }
+        // WATCHFIRST: never ask the upstream server, its answer could turn the feature back on.
+        _available.value = false
     }
 
     suspend fun create(media: PartyMedia): PartyError? =
