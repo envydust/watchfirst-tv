@@ -79,7 +79,8 @@ class PartyRepository @Inject constructor(
     private val _sharedStream = MutableStateFlow<PartyStream?>(null)
     val sharedStream: StateFlow<PartyStream?> = _sharedStream.asStateFlow()
 
-    private val _available = MutableStateFlow(serverConfiguration.capabilities.watchParty)
+    // WATCHFIRST: watch parties need an upstream account and server the members do not have, so the feature stays off.
+    private val _available = MutableStateFlow(false)
     val available: StateFlow<Boolean> = _available.asStateFlow()
 
     val canUse: StateFlow<Boolean> = combine(_available, authManager.authState) { available, auth ->
