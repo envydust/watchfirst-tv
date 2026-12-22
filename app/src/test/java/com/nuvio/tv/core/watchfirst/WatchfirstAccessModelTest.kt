@@ -1,12 +1,14 @@
 package com.nuvio.tv.core.watchfirst
 
+import org.junit.Assert
 import org.junit.Test
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 
 class WatchfirstAccessModelTest {
+    private fun assertEquals(expected: Any?, actual: Any?, message: String? = null) = Assert.assertEquals(message, expected, actual)
+    private fun assertNull(value: Any?, message: String? = null) = Assert.assertNull(message, value)
+
     private val day = 86_400_000L
     private val end = 1_800_000_000_000L
 
