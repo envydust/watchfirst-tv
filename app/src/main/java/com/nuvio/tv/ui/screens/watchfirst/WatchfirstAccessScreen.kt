@@ -71,6 +71,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.core.qr.QrCodeGenerator
 import com.nuvio.tv.core.watchfirst.WATCHFIRST_EMAIL
 import com.nuvio.tv.core.watchfirst.WATCHFIRST_WHATSAPP
+import com.nuvio.tv.core.watchfirst.watchfirstRenewalLink
 import com.nuvio.tv.core.watchfirst.WatchfirstAccess
 import com.nuvio.tv.core.watchfirst.WatchfirstAccessState
 import com.nuvio.tv.core.watchfirst.WatchfirstGate
@@ -314,7 +315,9 @@ private fun StoppedPanel(stopped: WatchfirstGate.Stopped, access: WatchfirstAcce
         stopped.reason == "paused" -> "Seu acesso está pausado" to "Sua lista e seu progresso continuam guardados. Fale com a WATCHFIRST para voltar a assistir."
         else -> "Seu acesso está bloqueado" to "Fale com a WATCHFIRST para entender o motivo."
     }
-    TvPage(title, body, side = { WhatsappPanel(stopped.access?.whatsapp ?: WATCHFIRST_WHATSAPP) }) {
+    val whatsapp = stopped.access?.whatsapp ?: WATCHFIRST_WHATSAPP
+    val asked = expired && renewal != null
+    TvPage(title, body, side = { if (asked) RenewalQr(watchfirstRenewalLink(whatsapp, access.savedEmail)) else WhatsappPanel(whatsapp) }) {
         val canRenew = expired && renewal == null
         if (expired) {
             WatchfirstRenewal(renewal, access::renew, if (canRenew) Modifier.focusRequester(first) else Modifier)
@@ -379,6 +382,10 @@ internal fun WatchfirstRenewal(renewal: String?, onRenew: suspend () -> Unit, mo
 
 @Composable
 private fun WhatsappPanel(link: String) = QrPanel(link, "Falar no WhatsApp", "Aponte a câmera do celular ou chame (13) 99611-5219.")
+
+/** After asking: the same request, now as a WhatsApp message ready on the phone that reads the code. */
+@Composable
+internal fun RenewalQr(link: String) = QrPanel(link, "Avise no WhatsApp", "Aponte a câmera do celular: a mensagem já vai pronta.")
 
 @Composable
 private fun QrPanel(url: String?, title: String, caption: String, waiting: String = "") {

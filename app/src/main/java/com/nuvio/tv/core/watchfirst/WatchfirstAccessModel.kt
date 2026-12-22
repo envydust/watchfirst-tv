@@ -49,6 +49,18 @@ sealed interface WatchfirstGate {
 }
 
 internal const val WATCHFIRST_WHATSAPP = "https://wa.me/5513996115219"
+
+/** Opens the owner's WhatsApp with the renewal message already written; the e-mail is how the request is found in the panel. */
+internal fun watchfirstRenewalLink(whatsapp: String, email: String): String {
+    val message = "Olá! Pedi a renovação do meu acesso WATCHFIRST." + if (email.isBlank()) "" else "\nMeu e-mail: " + email.trim()
+    val text = message.encodeToByteArray().joinToString("") { byte ->
+        val code = byte.toInt() and 0xFF
+        val char = code.toChar()
+        if (char in 'a'..'z' || char in 'A'..'Z' || char in '0'..'9') char.toString() else "%" + code.toString(16).uppercase().padStart(2, '0')
+    }
+    return whatsapp.substringBefore('?') + "?text=" + text
+}
+
 internal val WATCHFIRST_STOP_REASONS = setOf("expired", "paused", "blocked")
 internal val WATCHFIRST_EMAIL = Regex("""^[^\s@]+@[^\s@]+\.[^\s@]+$""")
 private const val DAY_MS = 86_400_000L

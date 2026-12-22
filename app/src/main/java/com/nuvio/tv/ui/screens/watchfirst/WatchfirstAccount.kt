@@ -50,6 +50,7 @@ import com.nuvio.tv.core.watchfirst.WatchfirstDevice
 import com.nuvio.tv.core.watchfirst.watchfirstDate
 import com.nuvio.tv.core.watchfirst.watchfirstDaysText
 import com.nuvio.tv.core.watchfirst.watchfirstPlanName
+import com.nuvio.tv.core.watchfirst.watchfirstRenewalLink
 import com.nuvio.tv.core.watchfirst.watchfirstSeen
 import com.nuvio.tv.ui.components.NuvioDialog
 import com.nuvio.tv.ui.theme.NuvioTheme
@@ -63,13 +64,15 @@ class WatchfirstAccountViewModel @Inject constructor(val access: WatchfirstAcces
 
 /** "Conta": plan, end date, renewal, devices (view only) and leaving this access. */
 @Composable
-internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo?, onRenew: suspend () -> Unit, onSignOut: () -> Unit, initialFocusRequester: FocusRequester?) {
+internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo?, email: String, onRenew: suspend (asked: () -> Unit) -> Unit, onSignOut: () -> Unit, initialFocusRequester: FocusRequester?) {
     val colors = NuvioTheme.colors
     val now = remember(access) { System.currentTimeMillis() }
     var leaving by remember { mutableStateOf(false) }
+    var qr by remember { mutableStateOf(false) }
     val focus = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
     val end = access?.expiresAt
     val canRenew = end != null && access.renewal == null
+    val asked = end != null && access.renewal == "pending"
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Seu acesso", color = colors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -105,7 +108,11 @@ internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo
                 Spacer(Modifier.height(8.dp))
                 Text("Termina em " + watchfirstDate(end), color = colors.TextSecondary, fontSize = 15.sp)
                 Spacer(Modifier.height(14.dp))
-                WatchfirstRenewal(access.renewal, onRenew, if (canRenew) focus else Modifier)
+                WatchfirstRenewal(access.renewal, { onRenew { qr = true } }, if (canRenew) focus else Modifier)
+                if (asked) {
+                    Spacer(Modifier.height(10.dp))
+                    WatchfirstQuietButton("Avisar no WhatsApp", modifier = focus) { qr = true }
+                }
             }
         }
         if (access != null) {
@@ -117,8 +124,9 @@ internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo
             Text("Para usar em outro aparelho, abra o WATCHFIRST nele e peça acesso com o mesmo e-mail.", color = colors.TextTertiary, fontSize = 14.sp, lineHeight = 19.sp)
         }
         Spacer(Modifier.height(18.dp))
-        WatchfirstQuietButton("Sair deste acesso", modifier = if (canRenew) Modifier else focus) { leaving = true }
+        WatchfirstQuietButton("Sair deste acesso", modifier = if (canRenew || asked) Modifier else focus) { leaving = true }
     }
+    if (qr && access != null) WatchfirstRenewalDialog(access, email) { qr = false }
     if (leaving) {
         val stay = remember { FocusRequester() }
         NuvioDialog(onDismiss = { leaving = false }, title = "Sair deste acesso?", subtitle = "Para voltar a usar nesta TV, será preciso pedir acesso e esperar a aprovação.") {
@@ -128,6 +136,23 @@ internal fun WatchfirstAccountContent(plan: String, access: WatchfirstAccessInfo
             }
             LaunchedEffect(Unit) { runCatching { stay.requestFocus() } }
         }
+    }
+}
+
+/** The request is already with the owner; the code also takes it to WhatsApp, from the phone. */
+@Composable
+internal fun WatchfirstRenewalDialog(access: WatchfirstAccessInfo, email: String, onClose: () -> Unit) {
+    val first = remember { FocusRequester() }
+    NuvioDialog(onDismiss = onClose, title = "Renovação pedida", width = 660.dp, suppressFirstKeyUp = false, usePlatformDefaultWidth = false) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            RenewalQr(watchfirstRenewalLink(access.whatsapp, email))
+            Column(Modifier.weight(1f)) {
+                Text("Seu pedido já foi enviado. Assim que for aceito, tudo continua sozinho.", color = NuvioTheme.colors.TextSecondary, fontSize = 17.sp, lineHeight = 24.sp)
+                Spacer(Modifier.height(20.dp))
+                WatchfirstPrimaryButton("Pronto", modifier = Modifier.focusRequester(first), onClick = onClose)
+            }
+        }
+        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     }
 }
 

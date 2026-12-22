@@ -1045,6 +1045,7 @@ private fun AccountSettingsInline(
             com.nuvio.tv.ui.screens.watchfirst.WatchfirstAccountContent(
                 plan = watchfirstState.plan,
                 access = watchfirstState.access,
+                email = watchfirst.savedEmail,
                 onRenew = watchfirst::renew,
                 onSignOut = watchfirst::leave,
                 initialFocusRequester = initialFocusRequester

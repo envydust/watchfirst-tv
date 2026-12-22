@@ -307,10 +307,14 @@ class WatchfirstAccess @Inject constructor(
         publish(WatchfirstAccessState(granted = false))
     }
 
-    /** Asks the owner for more time. Works with the access running or already ended. */
-    suspend fun renew() {
+    /**
+     * Asks the owner for more time. Works with the access running or already ended.
+     * [asked] runs once the service has the request: here, before the screen that asked goes away.
+     */
+    suspend fun renew(asked: () -> Unit = {}) {
         val token = token() ?: throw WatchfirstAccessException("Entre novamente para pedir a renovação.")
         call("POST", "/api/approval/request", buildJsonObject { put("v", 2); put("renew", true); put("token", token) })
+        asked()
         fun WatchfirstAccessInfo?.asked() = this?.copy(renewal = renewal ?: "pending")
         val current = _state.value
         publish(

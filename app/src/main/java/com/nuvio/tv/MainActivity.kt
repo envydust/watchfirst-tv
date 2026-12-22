@@ -1253,14 +1253,18 @@ open class MainActivity : ComponentActivity() {
                             )
 
                             // WATCHFIRST: 7, 2 and 1 day before the end, on the main screens only.
+                            var renewalQr by remember { mutableStateOf(false) }
                             watchfirstState.access?.takeIf {
                                 watchfirstState.reminder != null && currentRoute in rootRoutes && autoNextOverlay == null
                             }?.let { ending ->
                                 com.nuvio.tv.ui.screens.watchfirst.WatchfirstReminderDialog(
                                     access = ending,
-                                    onRenew = watchfirstAccess::renew,
+                                    onRenew = { watchfirstAccess.renew { renewalQr = true } },
                                     onClose = watchfirstAccess::closeReminder,
                                 )
+                            }
+                            watchfirstState.access?.takeIf { renewalQr }?.let { asked ->
+                                com.nuvio.tv.ui.screens.watchfirst.WatchfirstRenewalDialog(asked, watchfirstAccess.savedEmail) { renewalQr = false }
                             }
                         }
                     }

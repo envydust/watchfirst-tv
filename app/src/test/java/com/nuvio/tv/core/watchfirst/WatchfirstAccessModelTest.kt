@@ -67,4 +67,14 @@ class WatchfirstAccessModelTest {
         assertEquals("visto agora", watchfirstSeen(0, 60_000))
         assertEquals("visto há 3 dias", watchfirstSeen(0, 3 * day))
     }
+
+    @Test
+    fun renewalLinkCarriesTheMessageAndTheEmail() {
+        val link = watchfirstRenewalLink(WATCHFIRST_WHATSAPP, " ana+tv@exemplo.com ")
+        assertEquals(
+            "https://wa.me/5513996115219?text=Ol%C3%A1%21%20Pedi%20a%20renova%C3%A7%C3%A3o%20do%20meu%20acesso%20WATCHFIRST%2E%0AMeu%20e%2Dmail%3A%20ana%2Btv%40exemplo%2Ecom",
+            link,
+        )
+        assertEquals(false, watchfirstRenewalLink(WATCHFIRST_WHATSAPP, "").contains("mail"))
+    }
 }
